@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>営業日数計算ツール</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        label, input, button {
+            display: block;
+            width: 100%;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+        input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 2px dashed #007bff;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #e6f0ff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🗓️ 営業日数計算ツール</h2>
+    
+    <label for="year">年 (例: 2025)</label>
+    <input type="number" id="year" value="2025" min="1900" max="2100">
+    
+    <label for="month">月 (1から12)</label>
+    <input type="number" id="month" value="10" min="1" max="12">
+    
+    <button onclick="calculateWorkingDays()">営業日数を計算</button>
+    
+    <div id="result">
+        結果がここに表示されます。
+    </div>
+</div>
+
+<script>
+/**
+ * 💡 調整可能な変数：祝日リスト
+ * 祝日は毎年変わるため、使用する年に合わせてこのリストを更新してください。
+ * 形式は "月-日" です。（例: 1月1日 -> "1-1"）
+ */
+const HOLIDAYS = [
+    // 2025年の主な祝日リスト（例として）
+    "1-1",   // 元日
+    "1-13",  // 成人の日（1月第2月曜日）
+    "2-11",  // 建国記念の日
+    "2-23",  // 天皇誕生日
+    "3-20",  // 春分の日
+    "4-29",  // 昭和の日
+    "5-3",   // 憲法記念日
+    "5-4",   // みどりの日（振替休日）
+    "5-5",   // こどもの日
+    "5-6",   // 振替休日
+    "7-21",  // 海の日（7月第3月曜日）
+    "8-11",  // 山の日
+    "8-12",  // 振替休日
+    "9-15",  // 敬老の日（9月第3月曜日）
+    "9-23",  // 秋分の日
+    "10-13", // スポーツの日（10月第2月曜日）
+    "11-3",  // 文化の日
+    "11-23", // 勤労感謝の日
+    "11-24", // 振替休日
+    "12-23"  // 祝日（※この日は変わる可能性あり、ご自身のリストに合わせて調整してください）
+];
+
+/**
+ * 指定された年月の営業日数（土日・祝日を除く）を計算し、画面に表示する関数
+ */
+function calculateWorkingDays() {
+    const yearInput = document.getElementById('year');
+    const monthInput = document.getElementById('month');
+    const resultElement = document.getElementById('result');
+
+    const year = parseInt(yearInput.value);
+    // Javascriptの月は0から始まるため - 1 する
+    const month = parseInt(monthInput.value) - 1;
+    
+    // 入力チェックは省略（前回のコードと同じです）
+    if (isNaN(year) || isNaN(month) || year < 1 || month < 0 || month > 11) {
+        resultElement.innerHTML = "⚠️ 年または月の入力が正しくありません。";
+        return;
+    }
+
+    let workingDaysCount = 0; // 営業日数を数えるカウンター
+
+    // その月の最終日を取得
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    // その月の1日から最終日までループ
+    for (let day = 1; day <= daysInMonth; day++) {
+        const currentDate = new Date(year, month, day);
+
+        // 1. 曜日を取得 (0:日 ～ 6:土)
+        const dayOfWeek = currentDate.getDay();
+
+        // 2. 祝日かどうかをチェックするための文字列を作成 (例: "1-10")
+        const dateString = `${currentDate.getMonth() + 1}-${day}`;
+
+        // 3. 判定ロジック
+        // (土日ではない) AND (祝日リストに含まれていない)
+        const isWeekday = dayOfWeek !== 0 && dayOfWeek !== 6;
+        const isHoliday = HOLIDAYS.includes(dateString);
+
+        if (isWeekday && !isHoliday) {
+            workingDaysCount++;
+        }
+    }
+
+    // 結果を画面に表示
+    resultElement.innerHTML = 
+        `${year}年${month + 1}月の営業日数は<br> **${workingDaysCount}日** です！`;
+}
+
+// ページ読み込み時に、初期値として今月の営業日数を計算して表示
+document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date();
+    document.getElementById('year').value = today.getFullYear();
+    document.getElementById('month').value = today.getMonth() + 1; // 1-12の月
+    calculateWorkingDays();
+});
+</script>
+
+</body>
+</html>
